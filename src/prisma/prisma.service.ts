@@ -1,15 +1,21 @@
 import { Injectable, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { Pool } from 'pg';
 
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
+  constructor() {
+    const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+    const adapter = new PrismaPg(pool);
+    super({ adapter });
+  }
+
   async onModuleInit() {
-    // Conecta ao banco assim que o NestJS sobe
     await this.$connect();
   }
 
   async onModuleDestroy() {
-    // Fecha a conexão ao desligar o servidor (evita conexões zumbis)
     await this.$disconnect();
   }
 }
