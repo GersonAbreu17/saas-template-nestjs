@@ -1,0 +1,23 @@
+// ==============================================================================
+// CORE DO TENANT (EMPRESA)
+// ==============================================================================
+
+model Organization {
+  id      String  @id @default(uuid())
+  slug    String  @unique // Ex: "minha-empresa" (útil para URLs limpas)
+  name    String
+  logoUrl String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relações essenciais do Tenant
+  memberships  Membership[]
+  subscription Subscription?
+
+  // ==========================================
+  // AQUI ENTRAM OS DADOS DO SEU FUTURO PRODUTO
+  // Ex: products Product[]
+  // Ex: invoices Invoice[]
+  // ==========================================
+}

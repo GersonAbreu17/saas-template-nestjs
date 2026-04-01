@@ -1,0 +1,42 @@
+// ==============================================================================
+// 1. IDENTITY E ACESSO (IAM)
+// ==============================================================================
+
+model User {
+  id        String  @id @default(uuid())
+  clerkId   String  @unique // ID gerado pelo Clerk (Sincronização)
+  email     String  @unique
+  name      String?
+  avatarUrl String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Um usuário pode pertencer a várias Organizações
+  memberships Membership[]
+}
+
+// Tabela Pivô (Many-to-Many) - Onde a mágica do RBAC acontece
+model Membership {
+  id   String @id @default(uuid())
+  role Role   @default(MEMBER)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Garante que o usuário só tenha um cargo dentro da mesma empresa
+  @@unique([userId, organizationId])
+}
+
+// Níveis de acesso dentro da Organização
+enum Role {
+  OWNER
+  ADMIN
+  MEMBER
+}

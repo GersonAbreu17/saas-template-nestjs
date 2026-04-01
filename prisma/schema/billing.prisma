@@ -1,0 +1,20 @@
+// ==============================================================================
+// 2. BILLING E ASSINATURAS (Preparado para Stripe/Pagar.me)
+// ==============================================================================
+
+model Subscription {
+  id                   String  @id @default(uuid())
+  status               String // active, past_due, canceled, trialing
+  priceId              String? // O ID do plano que o cliente assinou
+  stripeCustomerId     String? @unique
+  stripeSubscriptionId String? @unique
+
+  // A assinatura pertence à Organização (B2B), não ao Usuário
+  organizationId String       @unique
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  currentPeriodStart DateTime?
+  currentPeriodEnd   DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+}
